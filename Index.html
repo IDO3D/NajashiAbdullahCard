@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Najashi Abdullah — UI/UX & Graphic Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C8A96E;
+    --gold-dim: #8a7148;
+    --ink: #080808;
+    --ink-mid: #111111;
+    --ink-soft: #1a1a1a;
+    --mist: #2a2a2a;
+    --fog: #444;
+    --paper: #e8e0d0;
+    --paper-dim: #b0a890;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* Subtle noise grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.35;
+    z-index: 0;
+  }
+
+  /* Geometric corner lines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 24px;
+    border: 0.5px solid var(--mist);
+    pointer-events: none;
+    z-index: 0;
+    animation: borderFade 1.8s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes borderFade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .scene {
+    perspective: 1200px;
+    width: min(480px, 92vw);
+    height: 280px;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 0.5px solid var(--mist);
+    background: var(--ink-mid);
+    overflow: hidden;
+  }
+
+  /* Corner accents */
+  .face::before, .face::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--gold);
+    border-style: solid;
+    opacity: 0.6;
+  }
+  .face::before { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+  .face::after  { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+  /* FRONT */
+  .front {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 32px 36px;
+  }
+
+  .front-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .monogram {
+    width: 48px;
+    height: 48px;
+    border: 0.5px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    animation: fadeUp 1.2s ease 0.2s both;
+  }
+
+  .tagline {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--fog);
+    text-transform: uppercase;
+    text-align: right;
+    line-height: 1.6;
+    animation: fadeUp 1.2s ease 0.3s both;
+  }
+
+  .name-block {
+    animation: fadeUp 1.2s ease 0.1s both;
+  }
+
+  .name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 300;
+    color: var(--paper);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    display: block;
+  }
+
+  .name em {
+    font-style: italic;
+    color: var(--gold);
+    font-weight: 300;
+  }
+
+  .role-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .role-dot {
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .role {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--paper-dim);
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .flip-hint {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--fog);
+    text-transform: uppercase;
+    text-align: right;
+    animation: pulse 3s ease-in-out 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+
+  /* BACK */
+  .back {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 36px;
+    gap: 0;
+  }
+
+  .back-title {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--fog);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--mist);
+    gap: 12px;
+  }
+
+  .contact-row:first-of-type {
+    border-top: 0.5px solid var(--mist);
+  }
+
+  .contact-label {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--fog);
+    text-transform: uppercase;
+    min-width: 50px;
+    flex-shrink: 0;
+  }
+
+  .contact-value {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--paper-dim);
+    font-weight: 300;
+    flex: 1;
+  }
+
+  .contact-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border: 0.5px solid var(--gold-dim);
+    padding: 5px 10px;
+    transition: background 0.2s, color 0.2s;
+    flex-shrink: 0;
+    cursor: pointer;
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .contact-action:hover {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  .back-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .back-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--fog);
+    letter-spacing: 0.04em;
+  }
+
+  .flip-back {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--fog);
+    text-transform: uppercase;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'DM Mono', monospace;
+    transition: color 0.2s;
+  }
+
+  .flip-back:hover { color: var(--paper-dim); }
+
+  /* Gold divider line */
+  .gold-line {
+    width: 32px;
+    height: 0.5px;
+    background: var(--gold);
+    opacity: 0.5;
+    margin: 6px 0;
+  }
+
+  /* Decorative side accent */
+  .side-accent {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+    opacity: 0.5;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink-soft);
+    border: 0.5px solid var(--gold-dim);
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Below card label */
+  .card-label {
+    margin-top: 24px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--fog);
+    text-transform: uppercase;
+    text-align: center;
+    z-index: 1;
+    animation: fadeUp 1.4s ease 0.6s both;
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene" onclick="flipCard()" title="Tap to flip">
+  <div class="card" id="card">
+
+    <!-- FRONT -->
+    <div class="face front">
+      <div class="side-accent"></div>
+      <div class="front-top">
+        <div class="monogram">N·A</div>
+        <div class="tagline">UI / UX Design<br>Graphic Design</div>
+      </div>
+      <div class="name-block">
+        <span class="name">Najashi <em>Abdullah</em></span>
+        <div class="gold-line"></div>
+        <div class="role-line">
+          <div class="role-dot"></div>
+          <span class="role">Designer · Strategist · Maker</span>
+        </div>
+      </div>
+      <div class="flip-hint">Tap to connect →</div>
+    </div>
+
+    <!-- BACK -->
+    <div class="face back">
+      <div class="back-title">Get in touch</div>
+
+      <div class="contact-row">
+        <span class="contact-label">Email</span>
+        <span class="contact-value">Najashi.abdullah@gmail.com</span>
+        <button class="contact-action" onclick="copyEmail(event)">Copy</button>
+      </div>
+
+      <div class="contact-row">
+        <span class="contact-label">Phone</span>
+        <span class="contact-value">650-441-7779</span>
+        <a class="contact-action" href="tel:6504417779" onclick="event.stopPropagation()">Call</a>
+      </div>
+
+      <div class="contact-row">
+        <span class="contact-label">Web</span>
+        <span class="contact-value">najashiabdullah.us</span>
+        <a class="contact-action" href="https://www.najashiabdullah.us" target="_blank" onclick="event.stopPropagation()">Visit →</a>
+      </div>
+
+      <div class="contact-row">
+        <span class="contact-label">LinkedIn</span>
+        <span class="contact-value">in/najashiabdullah</span>
+        <a class="contact-action" href="https://www.linkedin.com/in/najashiabdullah" target="_blank" onclick="event.stopPropagation()">Connect →</a>
+      </div>
+
+      <div class="back-footer">
+        <span class="back-name">Najashi Abdullah</span>
+        <button class="flip-back" onclick="event.stopPropagation(); flipBack()">← Flip back</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="card-label">Click card to flip · najashiabdullah.us</div>
+<div class="toast" id="toast">Email copied</div>
+
+<script>
+  function flipCard() {
+    document.getElementById('card').classList.add('flipped');
+  }
+  function flipBack() {
+    document.getElementById('card').classList.remove('flipped');
+  }
+  function copyEmail(e) {
+    e.stopPropagation();
+    navigator.clipboard.writeText('Najashi.abdullah@gmail.com').then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    });
+  }
+</script>
+</body>
+</html>
